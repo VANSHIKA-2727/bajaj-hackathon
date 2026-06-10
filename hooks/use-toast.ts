@@ -2,8 +2,8 @@
 
 import * as React from "react";
 
-const TOAST_LIMIT = 3;
-const TOAST_REMOVE_DELAY = 5000;
+const TOAST_LIMIT = 5;
+const TOAST_REMOVE_DELAY = 4000;
 
 type ToastVariant = "default" | "destructive" | "success";
 
@@ -12,20 +12,18 @@ export interface Toast {
   title?: string;
   description?: string;
   variant?: ToastVariant;
+  open: boolean;
 }
+
+type Action =
+  | { type: "ADD_TOAST"; toast: Toast }
+  | { type: "UPDATE_TOAST"; toast: Partial<Toast> & { id: string } }
+  | { type: "DISMISS_TOAST"; toastId?: string }
+  | { type: "REMOVE_TOAST"; toastId?: string };
 
 interface State {
   toasts: Toast[];
 }
-
-const actionTypes = {
-  ADD_TOAST: "ADD_TOAST",
-  REMOVE_TOAST: "REMOVE_TOAST",
-} as const;
-
-type Action =
-  | { type: typeof actionTypes.ADD_TOAST; toast: Toast }
-  | { type: typeof actionTypes.REMOVE_TOAST; toastId: string };
 
 let count = 0;
 
@@ -41,17 +39,45 @@ let memoryState: State = { toasts: [] };
 
 function dispatch(action: Action) {
   memoryState = reducer(memoryState, action);
-  listeners.forEach((listener) => listener(memoryState));
+  listeners.forEach((listener) => {
+    listener(memoryState);
+  });
 }
 
 function reducer(state: State, action: Action): State {
   switch (action.type) {
-    case actionTypes.ADD_TOAST:
+    case "ADD_TOAST":
       return {
         ...state,
         toasts: [action.toast, ...state.toasts].slice(0, TOAST_LIMIT),
       };
-    case actionTypes.REMOVE_TOAST:
+    case "UPDATE_TOAST":
+      return {
+        ...state,
+        toasts: state.toasts.map((t) =>
+          t.id === action.toast.id ? { ...t, ...action.toast } : t
+        ),
+      };
+    case "DISMISS_TOAST": {
+      const { toastId } = action;
+      if (toastId) {
+        addToRemoveQueue(toastId);
+      } else {
+        state.toasts.forEach((t) => addToRemoveQueue(t.id));
+      }
+      return {
+        ...state,
+        toasts: state.toasts.map((t) =>
+          t.id === toastId || toastId === undefined
+            ? { ...t, open: false }
+            : t
+        ),
+      };
+    }
+    case "REMOVE_TOAST":
+      if (action.toastId === undefined) {
+        return { ...state, toasts: [] };
+      }
       return {
         ...state,
         toasts: state.toasts.filter((t) => t.id !== action.toastId),
@@ -66,7 +92,7 @@ function addToRemoveQueue(toastId: string) {
 
   const timeout = setTimeout(() => {
     toastTimeouts.delete(toastId);
-    dispatch({ type: actionTypes.REMOVE_TOAST, toastId });
+    dispatch({ type: "REMOVE_TOAST", toastId });
   }, TOAST_REMOVE_DELAY);
 
   toastTimeouts.set(toastId, timeout);
@@ -76,14 +102,18 @@ export function toast({
   title,
   description,
   variant = "default",
-}: Omit<Toast, "id">) {
+}: Omit<Toast, "id" | "open">) {
   const id = genId();
+
   dispatch({
-    type: actionTypes.ADD_TOAST,
-    toast: { id, title, description, variant },
+    type: "ADD_TOAST",
+    toast: { id, title, description, variant, open: true },
   });
-  addToRemoveQueue(id);
-  return { id };
+
+  return {
+    id,
+    dismiss: () => dispatch({ type: "DISMISS_TOAST", toastId: id }),
+  };
 }
 
 export function useToast() {
@@ -98,9 +128,9 @@ export function useToast() {
   }, []);
 
   return {
-    ...state,
+    toasts: state.toasts,
     toast,
-    dismiss: (toastId: string) =>
-      dispatch({ type: actionTypes.REMOVE_TOAST, toastId }),
+    dismiss: (toastId?: string) =>
+      dispatch({ type: "DISMISS_TOAST", toastId }),
   };
 }

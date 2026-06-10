@@ -81,10 +81,7 @@ function TreeNodeView({
 
 function HierarchyCard({ hierarchy, index }: { hierarchy: Hierarchy; index: number }) {
   return (
-    <Card
-      className="glass animate-fade-in overflow-hidden"
-      style={{ animationDelay: `${index * 150}ms` }}
-    >
+    <Card className="glass overflow-hidden">
       <CardHeader className="border-b border-border/50 bg-muted/30 pb-4">
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-2 text-base">

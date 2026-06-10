@@ -10,13 +10,19 @@ import { useToast } from "@/hooks/use-toast";
 export function Toaster() {
   const { toasts, dismiss } = useToast();
 
+  if (toasts.length === 0) return null;
+
   return (
-    <div className="fixed bottom-4 right-4 z-50 flex w-full max-w-sm flex-col gap-2">
+    <div
+      aria-live="polite"
+      className="pointer-events-none fixed bottom-0 right-0 z-[100] flex max-h-screen w-full flex-col-reverse gap-2 p-4 sm:bottom-4 sm:right-4 sm:max-w-[420px]"
+    >
       {toasts.map((t) => (
         <Toast
           key={t.id}
           variant={t.variant}
           onClose={() => dismiss(t.id)}
+          className="pointer-events-auto"
         >
           {t.title && <ToastTitle>{t.title}</ToastTitle>}
           {t.description && (

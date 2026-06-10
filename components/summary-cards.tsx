@@ -33,7 +33,7 @@ const cards = [
 export function SummaryCards({ summary }: SummaryCardsProps) {
   return (
     <div className="grid gap-4 sm:grid-cols-3">
-      {cards.map((card, index) => {
+      {cards.map((card) => {
         const Icon = card.icon;
         const value =
           card.key === "largest_tree_root"
@@ -41,11 +41,7 @@ export function SummaryCards({ summary }: SummaryCardsProps) {
             : summary[card.key];
 
         return (
-          <Card
-            key={card.key}
-            className="glass animate-fade-in"
-            style={{ animationDelay: `${index * 100}ms` }}
-          >
+          <Card key={card.key} className="glass">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
                 {card.label}

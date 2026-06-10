@@ -1,4 +1,4 @@
-import { processGraph } from "@/lib/graphProcessor";
+import { processGraph } from "../graphProcessor";
 
 function assert(condition: boolean, message: string): void {
   if (!condition) {
