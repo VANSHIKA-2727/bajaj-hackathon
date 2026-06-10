@@ -12,6 +12,9 @@ export const metadata: Metadata = {
   title: "Graph Hierarchy Analyzer | SIT Challenge",
   description:
     "Full-stack graph processing application that transforms directed edges into nested hierarchies with cycle detection.",
+  icons: {
+    icon: "/favicon.svg",
+  },
 };
 
 export default function RootLayout({

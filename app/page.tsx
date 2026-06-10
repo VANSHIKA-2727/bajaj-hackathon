@@ -26,9 +26,10 @@ export default function HomePage() {
   }, []);
 
   const analyzeGraph = async () => {
-    const edgeList = input.split("\n");
+    // Strip accidental blank lines (trailing newlines) — API still validates via direct calls
+    const edgeList = input.split("\n").filter((line) => line.trim() !== "");
 
-    if (!input.trim()) {
+    if (edgeList.length === 0) {
       setError("Please enter at least one edge to analyze.");
       toast({
         title: "No input",

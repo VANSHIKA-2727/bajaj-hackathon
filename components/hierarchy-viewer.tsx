@@ -146,7 +146,7 @@ export function HierarchyViewer({ data }: HierarchyViewerProps) {
                 <div className="flex flex-wrap gap-2">
                   {data.invalid_entries.map((entry, i) => (
                     <Badge key={i} variant="destructive" className="font-mono">
-                      {entry === "" ? "(empty)" : entry}
+                      {entry.trim() === "" ? "empty line" : entry}
                     </Badge>
                   ))}
                 </div>

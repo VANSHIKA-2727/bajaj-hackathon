@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-const TOAST_LIMIT = 5;
+const TOAST_LIMIT = 1;
 const TOAST_REMOVE_DELAY = 4000;
 
 type ToastVariant = "default" | "destructive" | "success";
@@ -98,11 +98,18 @@ function addToRemoveQueue(toastId: string) {
   toastTimeouts.set(toastId, timeout);
 }
 
+export function dismissAllToasts() {
+  toastTimeouts.forEach((timeout) => clearTimeout(timeout));
+  toastTimeouts.clear();
+  dispatch({ type: "REMOVE_TOAST" });
+}
+
 export function toast({
   title,
   description,
   variant = "default",
 }: Omit<Toast, "id" | "open">) {
+  dismissAllToasts();
   const id = genId();
 
   dispatch({
