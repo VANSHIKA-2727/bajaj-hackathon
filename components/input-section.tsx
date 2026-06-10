@@ -36,7 +36,7 @@ export function InputSection({
           </span>
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-4" suppressHydrationWarning>
         <Textarea
           placeholder={`Enter edges, one per line:\nA->B\nA->C\nB->D`}
           value={value}

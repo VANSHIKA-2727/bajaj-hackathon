@@ -1,9 +1,9 @@
 "use client";
 
-import { HeroSection } from "@/components/hero-section";
-import { InputSection, SAMPLE_EDGES } from "@/components/input-section";
-import { ResultsSection } from "@/components/results-section";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { ClientOnly } from "@/components/client-only";
+import { PageFallback } from "@/components/page-fallback";
+import { PageShell } from "@/components/page-shell";
+import { SAMPLE_EDGES } from "@/components/input-section";
 import { toast } from "@/hooks/use-toast";
 import type { GraphResponse } from "@/types/graph";
 import { useCallback, useRef, useState } from "react";
@@ -101,40 +101,18 @@ export default function HomePage() {
   };
 
   return (
-    <main className="gradient-bg min-h-screen">
-      <div className="absolute right-4 top-4 z-10">
-        <ThemeToggle />
-      </div>
-
-      <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="mb-12">
-          <HeroSection />
-        </div>
-
-        <div className="space-y-8">
-          <InputSection
-            value={input}
-            onChange={setInput}
-            onAnalyze={analyzeGraph}
-            onLoadSample={loadSample}
-            isLoading={isLoading}
-          />
-
-          <div ref={resultsRef}>
-            <ResultsSection
-              result={result}
-              isLoading={isLoading}
-              error={error}
-              hasAnalyzed={hasAnalyzed}
-            />
-          </div>
-        </div>
-
-        <footer className="mt-16 border-t border-border/50 pt-8 text-center text-sm text-muted-foreground">
-          <p>SIT Full Stack Engineering Challenge</p>
-          <p className="mt-1">Built with Next.js 15 · TypeScript · Tailwind CSS</p>
-        </footer>
-      </div>
-    </main>
+    <ClientOnly fallback={<PageFallback />}>
+      <PageShell
+        input={input}
+        onInputChange={setInput}
+        onAnalyze={analyzeGraph}
+        onLoadSample={loadSample}
+        isLoading={isLoading}
+        result={result}
+        error={error}
+        hasAnalyzed={hasAnalyzed}
+        resultsRef={resultsRef}
+      />
+    </ClientOnly>
   );
 }
